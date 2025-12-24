@@ -8,7 +8,7 @@ from scipy.sparse.linalg import spsolve, cg
 from PIL import Image
 
 
-Mode = Literal["import", "mixed"]
+Mode = Literal["import", "mixed", "overlay"]
 
 
 def _to_numpy_rgb(path: str) -> np.ndarray:
@@ -150,6 +150,7 @@ def poisson_clone(
     """
     执行无缝克隆。
     mode="import" 为导入梯度（经典无缝克隆），mode="mixed" 为混合梯度。
+    mode="overlay" 为直接覆盖（传统剪切粘贴，用于对比）。
     返回结果图像（float64, 0..1）。
     """
     src = _to_numpy_rgb(src_path)
@@ -158,6 +159,21 @@ def poisson_clone(
 
     Ht, Wt, _ = tgt.shape
     out = tgt.copy()
+    
+    # 如果是直接覆盖模式，不用泊松求解
+    if mode == "overlay":
+        Hs, Ws, _ = src.shape
+        for y_t in range(Ht):
+            y_s = y_t - offset_y
+            if y_s < 0 or y_s >= Hs:
+                continue
+            for x_t in range(Wt):
+                x_s = x_t - offset_x
+                if x_s < 0 or x_s >= Ws:
+                    continue
+                if mask[y_s, x_s]:
+                    out[y_t, x_t] = src[y_s, x_s]
+        return _clip01(out)
 
     for ch in range(3):
         A, b, idx_of = _build_system_for_channel(

@@ -10,7 +10,7 @@ def main():
     parser.add_argument("--mask", required=True, help="掩码图像路径（与源图同尺寸，白色/非零为选区）")
     parser.add_argument("--offset_x", type=int, required=True, help="将源贴到目标时的X偏移（像素）")
     parser.add_argument("--offset_y", type=int, required=True, help="将源贴到目标时的Y偏移（像素）")
-    parser.add_argument("--mode", choices=["import", "mixed"], default="import", help="导入梯度或混合梯度模式")
+    parser.add_argument("--mode", choices=["import", "mixed", "overlay"], default="import", help="导入梯度、混合梯度或直接覆盖模式")
     parser.add_argument("--out", required=True, help="输出图像路径")
 
     args = parser.parse_args()
